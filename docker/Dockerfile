@@ -32,11 +32,16 @@ WORKDIR /var/www/html
 # Copy the Laravel application into the container
 COPY ../ /var/www/html
 
-# Set proper permissions for Laravel storage and bootstrap/cache directories
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
-    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+# Set ownership for the Laravel application
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 775 /var/www/html/storage \
+    && chmod -R 775 /var/www/html/bootstrap/cache
 
-# Install PHP dependencies using Composer as www-data to avoid permission issues
+# Give Composer a writable home/cache directory
+RUN mkdir -p /var/www/.composer \
+    && chown -R www-data:www-data /var/www/.composer
+
+# Install PHP dependencies as www-data
 USER www-data
 RUN composer install --no-interaction --optimize-autoloader
 USER root
